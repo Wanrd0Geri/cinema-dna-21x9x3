@@ -161,7 +161,8 @@
 
 ### 单镜差异
 
-    SHOT [number] OF 9 — [story function].
+镜号和剧情功能只记在镜头账本和文件名里，不写进提示词。
+
     [one primary action].
     Camera: [physical position], [height], [distance], [lens/scale].
     Composition pressure: [one mechanism].

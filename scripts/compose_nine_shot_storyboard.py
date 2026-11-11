@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose 9 independently generated shots into 3 triptychs and one 3x3 contact sheet.
+"""Compose 9 shots into 3 triptychs and a contact sheet, or 3 into one triptych.
 
 Python + ffmpeg port of compose-nine-shot-storyboard.ps1, whose PowerShell
 `System.Drawing` backend is Windows-only. Geometry, fit-contain centering on
@@ -70,8 +70,10 @@ def compose(sources, cells, canvas_width, canvas_height, cell_width, cell_height
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compose a nine-shot storyboard.")
-    parser.add_argument("--sources", nargs="+", required=True, help="exactly 9 source images")
+    parser = argparse.ArgumentParser(description="Compose a nine-shot storyboard or a triptych.")
+    parser.add_argument("--mode", choices=("nine-shot", "triptych"), default="nine-shot",
+                        help="nine-shot (default): 9 sources; triptych: 3 sources")
+    parser.add_argument("--sources", nargs="+", required=True, help="9 images, or 3 in triptych mode")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--prefix", required=True)
     parser.add_argument("--cell-width", type=int, default=960)
@@ -79,8 +81,9 @@ def main():
     parser.add_argument("--gap", type=int, default=8)
     args = parser.parse_args()
 
-    if len(args.sources) != 9:
-        raise SystemExit(f"Exactly 9 source images are required; received {len(args.sources)}.")
+    source_count = 3 if args.mode == "triptych" else 9
+    if len(args.sources) != source_count:
+        raise SystemExit(f"Exactly {source_count} source images are required; received {len(args.sources)}.")
     if not PREFIX_RE.match(args.prefix):
         raise SystemExit("--prefix must match ^[a-zA-Z0-9_-]+$")
     if not 320 <= args.cell_width <= 3840:
@@ -108,12 +111,12 @@ def main():
         run_ffmpeg(["-i", str(source), "-frames:v", "1", str(destination)])
         shot_paths.append(destination)
 
-    # 2. Three stacked triptychs, each cell at 2.39:1.
+    # 2. One or three stacked triptychs, each cell at 2.39:1.
     triptych_width = args.cell_width * 2
     triptych_cell_height = round(triptych_width / TRIPTYCH_ASPECT)
     triptych_height = triptych_cell_height * 3 + args.gap * 2
     triptych_paths = []
-    for group in range(3):
+    for group in range(source_count // 3):
         cells = [(0, slot * (triptych_cell_height + args.gap)) for slot in range(3)]
         out_path = output_dir / f"{args.prefix}_triptych_{group + 1}.png"
         compose(
@@ -123,24 +126,27 @@ def main():
         )
         triptych_paths.append(out_path)
 
-    # 3. One 3x3 contact sheet.
-    sheet_width = args.cell_width * 3 + args.gap * 2
-    sheet_height = args.cell_height * 3 + args.gap * 2
-    sheet_cells = [
-        ((i % 3) * (args.cell_width + args.gap), (i // 3) * (args.cell_height + args.gap))
-        for i in range(9)
-    ]
-    sheet_path = output_dir / f"{args.prefix}_3x3_contact_sheet.png"
-    compose(
-        sources, sheet_cells, sheet_width, sheet_height,
-        args.cell_width, args.cell_height, sheet_path,
-    )
+    # 3. One 3x3 contact sheet in nine-shot mode only.
+    sheet_width = sheet_height = 0
+    sheet_path = None
+    if args.mode == "nine-shot":
+        sheet_width = args.cell_width * 3 + args.gap * 2
+        sheet_height = args.cell_height * 3 + args.gap * 2
+        sheet_cells = [
+            ((i % 3) * (args.cell_width + args.gap), (i // 3) * (args.cell_height + args.gap))
+            for i in range(9)
+        ]
+        sheet_path = output_dir / f"{args.prefix}_3x3_contact_sheet.png"
+        compose(
+            sources, sheet_cells, sheet_width, sheet_height,
+            args.cell_width, args.cell_height, sheet_path,
+        )
 
     print(json.dumps({
-        "SourceCount": 9,
+        "SourceCount": source_count,
         "ShotCount": sum(1 for p in shot_paths if p.is_file()),
         "TriptychCount": sum(1 for p in triptych_paths if p.is_file()),
-        "ContactSheet": str(sheet_path),
+        "ContactSheet": str(sheet_path) if sheet_path is not None else None,
         "ContactWidth": sheet_width,
         "ContactHeight": sheet_height,
         "TriptychWidth": triptych_width,

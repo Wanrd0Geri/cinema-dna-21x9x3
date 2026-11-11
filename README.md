@@ -1,4 +1,4 @@
-> **本仓库说明（Wanrd0Geri 私有备份）**：这是 [dacnay816y62-hub/cinema-dna-21x9x3](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3) 的私用改版，基底为上游提交 `6c67b1e`（2026-09-06），Claude Code 与 Codex 共用同一份文件。改动：触发条件收窄；按单帧/三联/九镜分模式检查；拼版脚本改为 Python + ffmpeg，macOS 与 Windows 通用。上游没有附许可证，本仓库只能私有，不要公开或再分发。上游 2026-09-19 发布的 3.1.1 尚未并入。
+> **本仓库说明（Wanrd0Geri 私有备份）**：这是 [dacnay816y62-hub/cinema-dna-21x9x3](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3) 的私用改版，基底为上游提交 `6c67b1e`（2026-09-06），Claude Code 与 Codex 共用同一份文件。改动：触发条件收窄；按单帧/三联/九镜分模式检查；拼版脚本改为 Python + ffmpeg，macOS 与 Windows 通用；2026-10-01 并入导演单帧引擎（24 位导演）、crop_to_scope.py、MJ 短版（第 7.5 节）。上游没有附许可证，本仓库只能私有，不要公开或再分发。上游 2026-09-19 发布的 3.1.1 尚未并入。
 >
 > 安装与同步按 [Wanrd0Geri/skills-setup](https://github.com/Wanrd0Geri/skills-setup)；下文「安装与调用」一节是上游的说明，不要照做。
 
@@ -161,9 +161,9 @@ git clone --depth 1 https://github.com/dacnay816y62-hub/cinema-dna-21x9x3.git "$
 
 ### 运行环境
 
-- **生成图像：** 使用所在环境实际提供、或用户指定的图像工具；没有可用后端时交付镜头方案与提示词，并说明未生成图片。
+- **生成图像：** 默认只交镜头方案与提示词；用户明说要出图时，使用所在环境实际提供、或用户指定的图像工具；没有可用后端时交付镜头方案与提示词，并说明未生成图片。
 - **九镜拼版：** 仓库附带的脚本 `scripts/compose_nine_shot_storyboard.py` 用 Python 调用 `ffmpeg` 完成缩放与拼版，不需要额外 Python 包；`ffmpeg` 不在 PATH 时脚本直接报错退出。原 PowerShell + `System.Drawing` 版本已移除。
-- **仅要提示词：** 不需要图像生成服务，明确说“只要提示词，不出图”即可。
+- **仅要提示词：** 默认交付镜头方案与提示词，不需要图像生成服务。
 
 ## 文件导航
 
@@ -174,6 +174,8 @@ git clone --depth 1 https://github.com/dacnay816y62-hub/cinema-dna-21x9x3.git "$
 | [摄影质感与节奏](references/cinema-dna-v4-anti-ai.md) | 光学质感、细节控制与三联节奏 |
 | [单帧与三联方法库](references/cinema-dna-full-spec.md) | 焦段、构图、光线与题材参考；冲突时以核心规则为准 |
 | [九镜拼版脚本](scripts/compose_nine_shot_storyboard.py) | 组织 9 张源图、3 张三联图和 1 张总览（Python + ffmpeg） |
+| [导演单帧引擎与配方](references/director-frame/) | 24 位导演的语法、构图、色彩、焦段与材质 |
+| [画幅裁切脚本](scripts/crop_to_scope.py) | 用 ffmpeg 和 ffprobe 按锚点裁切至 2.39:1 |
 | [调用配置](agents/openai.yaml) | 技能展示名称与默认调用示例 |
 
 ## 常见问题

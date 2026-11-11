@@ -1,6 +1,6 @@
 ---
 name: cinema-dna-21x9x3
-description: "为真人实景电影静帧或图像故事板设计 21:9 单帧、三联或九镜，支持按要求生成图片或只交付镜头方案与提示词。用于用户明确要真人实景电影静帧、三联图或九镜图像故事，也用于点名某位导演视觉语法的单帧（如“用王家卫的语法拍一张……”“韦斯·安德森风格的电影截帧”），内置 24 位导演的构图、焦段与色彩配方。用户要 Midjourney 版的真人电影静帧提示词时也由本 skill 出 MJ 短版。电影感、21:9、连续镜头等词本身不触发；不接管 CG 动画、视频提示词、源图局部修改或术语解释。片名、海报和视觉体系仅在请求时追加。"
+description: "为真人实景电影静帧或图像故事板设计 21:9 单帧、三联或九镜；默认只交镜头方案与提示词，用户明说要出图时才生成图片。用于用户明确要真人实景电影静帧、三联图或九镜图像故事，也用于点名某位导演视觉语法的单帧（如“用王家卫的语法拍一张……”“韦斯·安德森风格的电影截帧”），内置 24 位导演的构图、焦段与色彩配方。用户要 Midjourney 版的真人电影静帧提示词时也由本 skill 出 MJ 短版。电影感、21:9、连续镜头等词本身不触发；不接管 CG 动画和已有图的修改，含把原图整体改成电影帧（aigc-image）、视频提示词（aigc-video）、文字分镜表和拆分镜（director-master）、术语解释。片名、海报和视觉体系仅在请求时追加。"
 ---
 
 # CINEMA DNA 3.0｜21:9 × 1 / 3 / 9
@@ -32,18 +32,24 @@ description: "为真人实景电影静帧或图像故事板设计 21:9 单帧、
 
 只在用户明确提出“片名、命名、海报、封面、视觉体系、发布主图”等需求时进入海报阶段。不要因生成了故事板而自动追加海报。
 
+主海报默认 3:4，16:9、1:1、9:16 可作为后续封面扩展。
+
 用户只要图像时，直接执行生成与拼接，不先输出长篇理论。
 
 用户只要镜头方案或提示词时只交付文字，不调用图像生成。没有可用图像后端时说明限制，交付可执行方案与提示词，不能把未生成的图片写成已经完成。
 
+用户没明说要出图时，默认只交镜头卡和提示词；用户说了“出图”“生成”“拍一张”这类话才生成。
+
 ## 2. 工具与后端规则
 
 - 遵守用户指定的图像后端。用户指定官方内置 Image Gen 时，使用官方内置图像生成工具，不得静默切换到其他服务或 API。
+- 用第三方平台出图前，按 ai-studio 报平台、张数和积分，等用户回“跑”再提交。
+- references/director-frame 下各文件里的 Regenerate once 一律理解为：指出问题、建议重出，等用户同意，不自动重出；多个门槛同时不过时合并成一次建议。
 - 后端是 Midjourney 时，提示词一律按第 7.5 节编译 MJ 短版。
 - 每个镜头必须独立生成。禁止要求图像模型在同一画布中画三联、九宫格、分镜表或接触表。
 - 生成完成后用外部脚本拼版；拼版不改变镜头内容。
-- 默认保留每张独立源图，便于只替换失败镜头。
-- 若环境规定输出目录，遵守该目录；否则输出到当前任务的专用子目录。
+- 出图时默认保留每张独立源图，便于只替换失败镜头。
+- 出图时若环境规定输出目录，遵守该目录；否则输出到当前任务的专用子目录。
 
 ## 3. 五个最高优先级判断
 
@@ -148,6 +154,8 @@ description: "为真人实景电影静帧或图像故事板设计 21:9 单帧、
 
 本节的顺序与基底管三联和九镜（九镜模板见九镜协议第 6 节）。单帧的成品形态是第 7.1 节的五段式，内容清单与本节一致，只是打包方式和否定词策略不同。
 
+任何后端的提示词里都不写镜号。
+
 最终图像提示词默认用英文，并按以下顺序：
 
 1. 独立单帧与画幅：“standalone live-action film still, 2.39:1 horizontal, no collage, no grid”。
@@ -158,13 +166,13 @@ description: "为真人实景电影静帧或图像故事板设计 21:9 单帧、
 6. 可解释的主光源。
 7. 综合色与强调色的物理来源。
 8. 成像介质与有限光学缺陷。
-9. 只在无法正写时补一句结构性排除（拼贴、网格、字幕、水印）。
+9. 开头句和九镜共同基底里的结构性排除是固定写的；除此之外不再加否定词，其余要求用正向基底表达。
 
 推荐基底，按需取用，不要全部堆叠：
 
 > standalone live-action feature-film still, practical location, real actors, physically plausible set and props, restrained production design, soft highlight roll-off, medium-low microcontrast, subtle uneven grain, local optical softness, natural skin texture with visible pores and uneven tone, colors sourced from wardrobe, set dressing and practical lights, edge light only where a visible source explains it, blocking as observed in a real location
 
-结构性排除（只这几项，其余都用上面的正向基底表达）：
+结构性排除（固定写在开头句和九镜共同基底里）：
 
 > single standalone frame, no collage, no grid, no captions, no watermark
 
@@ -202,11 +210,11 @@ full-spec DNA 族与导演条目的映射：
 
 与本 skill 其余规则的接口：
 
-- 画幅 2.39:1。成品不是 2.39 时运行 `python3 -X utf8 scripts/crop_to_scope.py INPUT OUTPUT --anchor-x 0.5 --anchor-y 0.5`，用锚点保护偏心主体，不拉伸。脚本只依赖 ffmpeg，成功后打印 JSON 摘要；Windows 上没有 `python3` 时换成 `py -3`。
+- 画幅 2.39:1。成品不是 2.39 时运行 `python3 -X utf8 $HOME/Documents/Codex/cinema-dna-21x9x3/scripts/crop_to_scope.py INPUT OUTPUT --anchor-x 0.5 --anchor-y 0.5`，用锚点保护偏心主体，不拉伸。脚本依赖 ffmpeg 和 ffprobe，成功后打印 JSON 摘要；Windows 上没有 `python3` 时换成 `py -3`。
 - 图像后端按第 2 节。引擎文件里的 “built-in image generation” 一律理解为用户指定的后端。
 - 第 3 节五个判断同样适用：叙事瞬间必须是正在发生、尚未解决的动作，不是情绪摆拍。
 - 第 6 节正向真实基底是地板，第四段在导演语法之上叠加它。导演语法明确要求的风格化（推颗粒、步进拖影、高饱和色块）优先于基底里的“克制”措辞，但皮肤质感、材质重量和可解释光源不让步。
-- 第五段的 avoid-list 原样保留。它是单帧模式实测有效的部分，不套用第 6 节“只留四项结构性排除”；那条规则继续管三联与九镜。
+- 第五段的 avoid-list 原样保留。它是单帧模式实测有效的部分，不套用第 6 节的结构性排除规则；那条规则继续管三联与九镜。
 - 第 9 节原创隔离适用。
 
 成品是五段式：
@@ -225,7 +233,11 @@ full-spec DNA 族与导演条目的映射：
 
 ### 7.2 三联
 
-生成 3 张独立画面，再纵向拼接。禁止模型内拼图。
+生成 3 张独立画面，再纵向拼接。禁止模型内拼图。目前只支持等高，要不等高先问；黑色间隔按 8–12 px，references/cinema-dna-v4-anti-ai.md 中的不等高版式和 6–16 px 间隔不用。拼版命令：
+
+```bash
+python3 -X utf8 $HOME/Documents/Codex/cinema-dna-21x9x3/scripts/compose_nine_shot_storyboard.py --mode triptych --sources shot01.png shot02.png shot03.png --output-dir ./output/story-name --prefix story-name
+```
 
 ### 7.3 九镜
 
@@ -253,15 +265,15 @@ full-spec DNA 族与导演条目的映射：
 
 ### 7.5 后端为 Midjourney：编译短版
 
-本节管所有模式。用户说要 MJ 版、Midjourney 提示词，或指定后端是 Midjourney 时，镜头卡、Continuity Bible 和镜头账本照常做，只把最终提示词换成 MJ 短版。原 midjourney-prompt skill 已于 2026-10-01 并入本节后退役。
+本节管所有模式。用户说要 MJ 版、Midjourney 提示词，或指定后端是 Midjourney 时，镜头卡、Continuity Bible 和镜头账本照常做，只把最终提示词换成 MJ 短版。
 
 五段式长散文不适合 Midjourney。同一场戏实测，MJ 吃长散文时主角偏位、琥珀色铺满屏幕、纹身串到其他角色、主角长成明星脸；改成短版后这几项基本消失。
 
 交付形态：
 
 - 每个镜头一段英文，约 150–190 词。
-- 只交纯提示词，末尾不带任何 `--` 参数，连 `--ar` 也不带。比例、版本、风格化、分辨率由用户在 MJ 里自己设。
-- 三联和九镜每镜一段，各自独立生成，再按第 8 节外部拼版。提示词里不写镜号，不写 triptych、grid、storyboard。
+- 只交纯提示词，末尾不带任何 `--` 参数，连 `--ar` 也不带；角色设计的 MJ 探索提示词另按 character-design-pipeline，它固定带参数尾。比例、版本、风格化、分辨率由用户在 MJ 里自己设。
+- 三联和九镜每镜一段，各自独立生成，再按第 7.2 节（三联）或第 8 节（九镜）的命令外部拼版。提示词里不写镜号，不写 triptych、grid、storyboard。
 
 顺序：媒介与场景 → 主角身份锚点和动作（动作放进前两句）→ 其他角色各一句（`Left:` / `Right:` / `Foreground left edge:` 开头，每人一个动作）→ 背景 → 材质 → 光源（暖色点逐个列出）→ 色板 → 机位焦段 → 情绪。
 
@@ -273,7 +285,7 @@ full-spec DNA 族与导演条目的映射：
 - 防明星脸用正写：年龄、发型、鼻子或伤痕、体型（如 thick heavy build，不写 muscular）。不靠否定词。
 - 不带长否定列表；屏幕写成 `screens showing abstract graphs`，防止出现乱码文字。
 
-从 midjourney-prompt 并入的通用写法：
+通用写法：
 
 - 人数要紧时，在开头写明确数量，例如 `exactly four people`，结尾再用一个短句重复一次。藏在长句中间的 single、one 管不住数量。
 - 排除项写成画面里可见的正面状态，例如不要武器就写 `empty hands`。
@@ -285,6 +297,8 @@ full-spec DNA 族与导演条目的映射：
 
 实测备注（不是规则）：同一短版，加 `--raw --s 50` 的一组比默认设置更暗、更粗粝、更像实拍。
 
+MJ 出电影截帧的实测观察记在 aigc-image 的经验库（如写 film still 常带上下黑边），写 MJ 短版前按题材查一下。
+
 ## 8. 拼版
 
 九镜生成完成后运行：
@@ -295,11 +309,13 @@ python3 -X utf8 $HOME/Documents/Codex/cinema-dna-21x9x3/scripts/compose_nine_sho
 
 实际源图路径按当前任务替换，不依赖某台电脑的固定盘符。这条命令在 macOS 终端、Windows PowerShell 和 Git Bash 里都能直接用；Windows 上没有 `python3` 时换成 `py -3`。脚本用 Python 调用 `ffmpeg` 完成缩放与拼版，无需额外 Python 包；`ffmpeg` 不在 PATH 时脚本会直接报错退出，不会静默产出残图。
 
+`--prefix` 只能用英文字母、数字、_ 和 -。三联用 `--mode triptych`，收 3 张源图、输出 1 张纵向三联，不生成九宫格；默认九镜模式保持原有输出。两种模式的黑色间隔都按 8–12 px 设置，默认 8 px。
+
 可选参数：`--cell-width`（320–3840，默认 960）、`--cell-height`（134–1607，默认 402）、`--gap`（0–64，默认 8）。默认值下总览为 2896×1222，每张三联为 1920×2425。
 
 成功后脚本向 stdout 打印 JSON 摘要（`ShotCount`、`TriptychCount`、`ContactSheet`、画布尺寸），据此核对产物齐全，不要凭假设汇报。
 
-脚本必须：
+九镜模式脚本必须：
 
 - 验证正好 9 个可读源文件。
 - 保留九张按编号命名的独立源图。
@@ -410,7 +426,11 @@ Single 模式改用第 7.1 节的镜头卡格式，不套用上面的多镜模�
 
 ## 12. 按需读取
 
-当前用户要求与本文件的模式、工具和连续性规则优先。full-spec 可取的章节：第 5 节常用三联叙事模板、第 6.1.4 节光学缺陷系统、第 9 节八个电影视觉主引擎、第 10 节（含 10.10–10.11）导演与电影 DNA 库、第 12 节镜头选择规则、第 13–17 节构图与场面调度 / 光线 / 色彩 / 人物处理 / 建筑、空间、产品转换规则；镜头职责按本文件第 5 节的镜头账本设计。
+当前用户要求与本文件的模式、工具、连续性和色彩规则优先。full-spec 可取的章节：第 5 节常用三联叙事模板、第 6.1.4 节光学缺陷系统、第 9 节八个电影视觉主引擎、第 10 节（含 10.10–10.11，其中按 Shot 1/2/3 分配的固定职责不用，只取强度控制和因果线思路）导演与电影 DNA 库、第 12 节镜头选择规则、第 13–17 节构图与场面调度 / 光线 / 色彩 / 人物处理 / 建筑、空间、产品转换规则；镜头职责按本文件第 5 节的镜头账本设计。
+
+第 16、17 节里“用户提供原图 / 空间图 / 产品图”的改造流程不用：把已有的图整体改成电影帧归 aigc-image。
+
+第 9.2 节的体积光只作光线设计，进提示词时写成可见来源，如 dusty window shaft、smoke catching the lamp，不写 volumetric。
 
 - 单帧任务：必须读取 [references/director-frame/single-frame-engine.md](references/director-frame/single-frame-engine.md)，并按第 7.1 节路由读取 `references/director-frame/` 下的导演语法、构图几何、色彩配方、焦段与材质文件。这组文件是英文，按 24 位具名导演组织；full-spec 第 10 节的 DNA 族是它们的中文抽象版，按第 7.1 节映射表对应，不要并行引用两套说法。后端为 Midjourney 时，所有模式都按第 7.5 节编译短版，只交纯提示词。
 - 九镜故事任务：必须读取 [references/nine-shot-story-protocol-v3.md](references/nine-shot-story-protocol-v3.md)。

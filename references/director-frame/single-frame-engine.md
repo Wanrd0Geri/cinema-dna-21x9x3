@@ -1,12 +1,14 @@
 # 导演单帧引擎（Single-Frame Director Engine）
 
-来源：zhu930824/cinematic-director-frame 的 SKILL.md 正文，2026-10-01 并入 cinema-dna-21x9x3。保留其全部操作规程，只做三处适配，遇到冲突以本段为准：
+来源：zhu930824/cinematic-director-frame 的 SKILL.md 正文，2026-10-01 并入 cinema-dna-21x9x3。保留其全部操作规程，只做以下适配，遇到冲突以本段为准：
 
 1. 画幅统一为 2.39:1；原文 2.35:1 已全部替换，裁切脚本改为本 skill 自带的 ffmpeg 版 `scripts/crop_to_scope.py`。
-2. 图像后端按 SKILL.md 第 2 节执行：原文的 "built-in image generation" 一律理解为用户指定的后端；用户只要提示词时不生图。
+2. 图像后端按 SKILL.md 第 2 节执行：原文的 "built-in image generation" 一律理解为用户指定的后端；用户只要提示词时不生图。原文里把出图当默认的几处（Mode Policy、生成步骤、结尾自检）一律按 SKILL.md 第 1 节理解：没明说就不生图。
 3. SKILL.md 第 6 节的正向真实基底是地板：第四段在导演语法之上叠加该基底。导演语法明确要求的风格化（推颗粒、步进拖影、高饱和色块）优先于基底里的“克制”措辞，但皮肤质感、材质重量和可解释光源不让步。
+4. 导演名（不论在世与否）一律不进最终提示词，以 SKILL.md 第 7.1 节为准。
+5. references/director-frame 下各文件里的 Regenerate once 一律理解为：指出问题、建议重出，等用户同意，不自动重出；多个门槛同时不过时合并成一次建议。用第三方平台出图前，按 ai-studio 报平台、张数和积分，等用户回“跑”再提交。
 
-第五段的 avoid-list 原样保留。它是单帧模式实测有效的部分，不套用第 6 节“只留四项结构性排除”的规则；那条规则继续管三联与九镜。
+第五段的 avoid-list 原样保留。它是单帧模式实测有效的部分，不套用第 6 节的结构性排除规则；那条规则继续管三联与九镜。
 
 以下为原文。
 
@@ -246,7 +248,7 @@ Do not use generic filler such as “cinematic masterpiece,” “award-winning,
 
 6. Enforce ratio.
    - If the saved raster is not exact 2.39:1, run:
-     `python3 -X utf8 scripts/crop_to_scope.py INPUT OUTPUT --anchor-x 0.5 --anchor-y 0.5`
+     `python3 -X utf8 $HOME/Documents/Codex/cinema-dna-21x9x3/scripts/crop_to_scope.py INPUT OUTPUT --anchor-x 0.5 --anchor-y 0.5`
    - Adjust anchors from 0 to 1 to protect an off-center subject. Never stretch the image.
    - Inspect the cropped result once. Confirm that the primary and secondary anchors still sit on the intended geometry and no crop-created tangency appears.
 
