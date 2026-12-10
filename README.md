@@ -141,9 +141,9 @@ Cinema DNA 把这个判断落实到可执行的镜头设计：人物正在做什
 
 ### Codex CLI
 
-已安装 Git 时，可直接克隆到技能目录。`--depth 1` 只下载当前历史深度，避免首次安装拉取全部旧图。
+安装或同步本私用改版，请按 [Wanrd0Geri/skills-setup](https://github.com/Wanrd0Geri/skills-setup) 操作。下面两段保留上游的历史安装示例，克隆的是上游原版。`--depth 1` 只下载当前历史深度，避免拉取全部旧图。
 
-**Windows PowerShell：**
+**Windows PowerShell（上游原版历史示例）**
 
 ```powershell
 $skillRoot = Join-Path $env:USERPROFILE '.agents\skills'
@@ -151,7 +151,7 @@ New-Item -ItemType Directory -Force -Path $skillRoot | Out-Null
 git clone --depth 1 https://github.com/dacnay816y62-hub/cinema-dna-21x9x3.git (Join-Path $skillRoot 'cinema-dna-21x9x3')
 ```
 
-**macOS / Linux：**
+**macOS / Linux（上游原版历史示例）**
 
 ```bash
 git clone --depth 1 https://github.com/dacnay816y62-hub/cinema-dna-21x9x3.git "$HOME/.agents/skills/cinema-dna-21x9x3"
