@@ -90,7 +90,7 @@ Cinema DNA 把这个判断落实到可执行的镜头设计：人物正在做什
 | **检查与修正** | 哪一镜破坏了故事或身份？ | 对具体镜头补跑，保留已经成立的画面 |
 | **拼版交付** | 怎样让镜头按正确顺序被观看？ | 三联或九宫格，以及可继续使用的独立源图 |
 
-九镜通常按 **1–3 / 4–6 / 7–9** 分三批完成，每批返回后检查身份与空间关系。它不会要求图像模型直接在一张画布里画出九宫格。
+九镜通常按 **1–3 / 4–6 / 7–9** 分三批完成，每批返回后检查身份与空间关系；首次用新方法时先只交第 1 镜核画风和连续性，认可后再接着做。它不会要求图像模型直接在一张画布里画出九宫格。
 
 ## 设计规则
 
@@ -135,9 +135,9 @@ Cinema DNA 把这个判断落实到可执行的镜头设计：人物正在做什
 
 ## 安装与调用
 
-**[下载当前版本 ZIP](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3/archive/refs/heads/main.zip)** · **[查看历史版本](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3/releases)**
+**[下载上游原版 ZIP](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3/archive/refs/heads/main.zip)** · **[查看上游历史版本](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3/releases)**
 
-将解压后包含 `SKILL.md` 的文件夹放入所用助手的技能目录。当前仓库保留轻量 JPG 示例；旧版 Release 包含更大的历史图库。
+上游原版：将解压后包含 `SKILL.md` 的文件夹放入所用助手的技能目录；本私用改版按下文 skills-setup 安装。当前仓库保留轻量 JPG 示例；旧版 Release 包含更大的历史图库。
 
 ### Codex CLI
 
