@@ -34,7 +34,7 @@ Treat a named director as a request for cinematic grammar, not literal imitation
 - Translate the director into observable traits: framing, camera height, lens range, movement, blocking, light, palette, texture, pacing, and production design.
 - Do not put the name of a living director in the final image-generation prompt. Use the translated traits only. This keeps the result original and gives the model clearer visual instructions.
 - Prefer translation for all directors, including deceased filmmakers, because concrete visual language is more controllable than a name.
-- Never recreate a recognizable frame, character, actor likeness, costume, or set from an existing film unless the user supplies it and explicitly requests an edit or transformation.
+- Never recreate a recognizable frame, character, actor likeness, costume, or set from an existing film. For requests to edit a supplied image, including turning it into a film still, use aigc-image (see SKILL.md, section 12).
 - If the user combines directors, assign one primary grammar and at most one secondary influence. State what each controls.
 - If the director is absent from the reference, infer a compact grammar from reliable knowledge. If uncertain or if the user asks for research-backed accuracy, browse authoritative interviews, cinematographer notes, camera/lens documentation, or primary production sources before generating.
 

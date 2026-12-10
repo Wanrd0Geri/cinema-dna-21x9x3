@@ -18,20 +18,43 @@ import re
 import shutil
 import subprocess
 import sys
+from itertools import count
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 TRIPTYCH_ASPECT = 2.39
 PREFIX_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
 
 
-def run_ffmpeg(args):
+def run_ffmpeg(args, context="ffmpeg"):
     result = subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", *args],
+        ["ffmpeg", "-nostdin", "-xerror", "-abort_on", "empty_output",
+         "-n", "-loglevel", "error", *args],
         capture_output=True,
         text=True,
     )
     if result.returncode != 0:
-        raise SystemExit(f"ffmpeg failed:\n{result.stderr.strip()}")
+        raise SystemExit(f"{context} failed:\n{result.stderr.strip()}")
+
+
+def publish_version(staged, parent, expected_files):
+    """Decode the finished files and publish the whole directory in one rename."""
+    for path in expected_files:
+        if not path.is_file():
+            raise SystemExit(f"Missing output file: {path.name}")
+        run_ffmpeg(["-i", str(path), "-map", "0:v:0", "-frames:v", "1", "-f", "null", "-"])
+    for number in count(1):
+        version = parent / f"v{number:03d}"
+        if version.exists() or version.is_symlink():
+            continue
+        try:
+            staged.rename(version)
+        except OSError:
+            # Another publisher may have claimed this number since the check.
+            if version.is_dir():
+                continue
+            raise
+        return version
 
 
 def fit_overlay_graph(cells, cell_width, cell_height):
@@ -96,19 +119,42 @@ def main():
         raise SystemExit("ffmpeg not found on PATH; install it or compose with an equivalent tool.")
 
     sources = [Path(s) for s in args.sources]
-    for source in sources:
+    slots = {}
+    for index, source in enumerate(sources, start=1):
         if not source.is_file():
-            raise SystemExit(f"Missing source image: {source}")
+            raise SystemExit(f"Shot {index:02d}: missing source image: {source}")
+        if args.mode == "nine-shot":
+            stat = source.stat()
+            identity = (stat.st_dev, stat.st_ino) if stat.st_ino else source.resolve()
+            slots.setdefault(identity, []).append(f"{index:02d}")
+    duplicates = [", ".join(group) for group in slots.values() if len(group) > 1]
+    if duplicates:
+        raise SystemExit("Shot numbers sharing a source file: " + "; ".join(duplicates))
 
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    parent = Path(args.output_dir)
+    parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".compose-", dir=parent) as temp:
+        staged = Path(temp) / "images"
+        staged.mkdir()
+        summary, files = write_group(args, sources, staged)
+        version = publish_version(staged, parent, files)
+    summary["OutputDir"] = str(version)
+    if summary["ContactSheet"] is not None:
+        summary["ContactSheet"] = str(version / summary["ContactSheet"])
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+def write_group(args, sources, output_dir):
+    source_count = len(sources)
 
     # 1. Per-shot copies. The PowerShell original byte-copied a JPEG to a .png
     #    name; this re-encodes so the extension matches the actual format.
     shot_paths = []
     for index, source in enumerate(sources, start=1):
         destination = output_dir / f"{args.prefix}_shot{index:02d}.png"
-        run_ffmpeg(["-i", str(source), "-frames:v", "1", str(destination)])
+        run_ffmpeg(["-i", str(source), "-frames:v", "1", str(destination)],
+                   context=f"Shot {index:02d} ({source})")
         shot_paths.append(destination)
 
     # 2. One or three stacked triptychs, each cell at 2.39:1.
@@ -120,7 +166,7 @@ def main():
         cells = [(0, slot * (triptych_cell_height + args.gap)) for slot in range(3)]
         out_path = output_dir / f"{args.prefix}_triptych_{group + 1}.png"
         compose(
-            sources[group * 3:group * 3 + 3], cells,
+            shot_paths[group * 3:group * 3 + 3], cells,
             triptych_width, triptych_height,
             triptych_width, triptych_cell_height, out_path,
         )
@@ -138,21 +184,23 @@ def main():
         ]
         sheet_path = output_dir / f"{args.prefix}_3x3_contact_sheet.png"
         compose(
-            sources, sheet_cells, sheet_width, sheet_height,
+            shot_paths, sheet_cells, sheet_width, sheet_height,
             args.cell_width, args.cell_height, sheet_path,
         )
 
-    print(json.dumps({
+    files = shot_paths + triptych_paths
+    if sheet_path is not None:
+        files.append(sheet_path)
+    return {
         "SourceCount": source_count,
         "ShotCount": sum(1 for p in shot_paths if p.is_file()),
         "TriptychCount": sum(1 for p in triptych_paths if p.is_file()),
-        "ContactSheet": str(sheet_path) if sheet_path is not None else None,
+        "ContactSheet": sheet_path.name if sheet_path is not None else None,
         "ContactWidth": sheet_width,
         "ContactHeight": sheet_height,
         "TriptychWidth": triptych_width,
         "TriptychHeight": triptych_height,
-    }, ensure_ascii=False, indent=2))
-    return 0
+    }, files
 
 
 if __name__ == "__main__":

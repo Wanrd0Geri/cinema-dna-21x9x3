@@ -17,6 +17,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from compose_nine_shot_storyboard import publish_version, run_ffmpeg
 
 BASE_WIDTH = 239
 BASE_HEIGHT = 100
@@ -77,21 +80,20 @@ def main():
     left, top, crop_width, crop_height = crop_box(width, height, args.anchor_x, args.anchor_y)
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
-    result = subprocess.run(
-        [
-            "ffmpeg", "-y", "-loglevel", "error", "-i", str(args.input),
+    with TemporaryDirectory(prefix=".crop-", dir=args.output.parent) as temp:
+        staged = Path(temp) / "images"
+        staged.mkdir()
+        output = staged / args.output.name
+        run_ffmpeg([
+            "-i", str(args.input),
             "-vf", f"crop={crop_width}:{crop_height}:{left}:{top}",
-            "-frames:v", "1", str(args.output),
-        ],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        raise SystemExit(f"ffmpeg failed:\n{result.stderr.strip()}")
+            "-frames:v", "1", str(output),
+        ])
+        version = publish_version(staged, args.output.parent, [output])
 
     summary = {
         "Input": str(args.input),
-        "Output": str(args.output),
+        "Output": str(version / args.output.name),
         "SourceSize": [width, height],
         "CropBox": [left, top, crop_width, crop_height],
         "Ratio": f"{crop_width / crop_height:.4f}:1",
