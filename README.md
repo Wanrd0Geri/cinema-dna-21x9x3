@@ -224,7 +224,7 @@ The Skill provides shot design, prompts and orchestration. Image generation depe
 
 The six gallery examples are existing triptychs, not nine-shot benchmarks or a guarantee of reproducibility. The supplied nine-shot compositor is a Python script that drives `ffmpeg`; it runs anywhere `python3` and `ffmpeg` are on PATH.
 
-Start with [SKILL.md](SKILL.md), the [nine-shot protocol](references/nine-shot-story-protocol-v3.md), or the [current download](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3/archive/refs/heads/main.zip).
+Start with [SKILL.md](SKILL.md) or the [nine-shot protocol](references/nine-shot-story-protocol-v3.md). Install this private edition through [Wanrd0Geri/skills-setup](https://github.com/Wanrd0Geri/skills-setup). The [upstream ZIP](https://github.com/dacnay816y62-hub/cinema-dna-21x9x3/archive/refs/heads/main.zip) contains the original edition.
 
 ---
 

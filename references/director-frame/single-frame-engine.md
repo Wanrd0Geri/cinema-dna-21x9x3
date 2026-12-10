@@ -6,7 +6,7 @@
 2. 图像后端按 SKILL.md 第 2 节执行：原文的 "built-in image generation" 一律理解为用户指定的后端；用户只要提示词时不生图。原文里把出图当默认的几处（Mode Policy、生成步骤、结尾自检）一律按 SKILL.md 第 1 节理解：没明说就不生图。
 3. SKILL.md 第 6 节的正向真实基底是地板：第四段在导演语法之上叠加该基底。导演语法明确要求的风格化（推颗粒、步进拖影、高饱和色块）优先于基底里的“克制”措辞，但皮肤质感、材质重量和可解释光源不让步。
 4. 导演名（不论在世与否）一律不进最终提示词，以 SKILL.md 第 7.1 节为准。
-5. references/director-frame 下各文件里的 Regenerate（Regenerate once、Regenerate if 等各种写法）一律理解为：指出问题、建议重出，等用户同意，不自动重出；多个门槛同时不过时合并成一次建议。用第三方平台出图前，按 ai-studio 报平台、张数和积分，等用户回“跑”再提交。
+5. references/director-frame 下各文件里的 Regenerate（Regenerate once、Regenerate if 等各种写法）一律理解为：指出问题、建议重出，等用户同意，不自动重出；多个门槛同时不过时合并成一次建议。第三方平台首跑按 SKILL.md 第 2 节办理。
 
 第五段的 avoid-list 原样保留。它是单帧模式实测有效的部分，不套用第 6 节的结构性排除规则；那条规则继续管三联与九镜。
 
